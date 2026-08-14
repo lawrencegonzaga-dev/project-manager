@@ -1,5 +1,11 @@
 import { AppShell } from "@/components/app-shell";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return <AppShell>{children}</AppShell>;
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  return <AppShell user={{ email: user.email ?? "", name: user.user_metadata.full_name ?? user.email?.split("@")[0] ?? "User" }}>{children}</AppShell>;
 }
