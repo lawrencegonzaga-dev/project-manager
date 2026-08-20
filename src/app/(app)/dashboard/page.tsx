@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { CheckCircle2, CircleDotDashed, Clock3, FolderKanban, ListTodo, Plus, TriangleAlert } from "lucide-react";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,8 @@ type Project = { id: string; name: string; status: string; due_date: string | nu
 type Task = { id: string; project_id: string; title: string; status: string; priority: string; due_date: string | null; created_at: string; updated_at: string };
 
 const formatDate = (date: string) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(`${date}T00:00:00`));
+
+export const metadata: Metadata = { title: "Dashboard | Flowboard" };
 
 function relativeTime(timestamp: string) {
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000));

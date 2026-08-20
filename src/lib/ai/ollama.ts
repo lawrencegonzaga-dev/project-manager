@@ -1,6 +1,9 @@
 import type { AiProvider } from "@/lib/ai/types";
 
 export class OllamaProvider implements AiProvider {
+  label = "Ollama";
+  local = true;
+
   async generate(prompt: string) {
     const baseUrl = (process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434").replace(/\/$/, "");
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 60_000);

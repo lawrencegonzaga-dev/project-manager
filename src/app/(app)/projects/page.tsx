@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Plus } from "lucide-react";
 import { ListFilters } from "@/components/list-filters";
 import { Pagination } from "@/components/pagination";
@@ -7,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 const statusStyles = { planning: "bg-slate-100 text-slate-700", active: "bg-indigo-50 text-indigo-700", on_hold: "bg-amber-50 text-amber-700", completed: "bg-emerald-50 text-emerald-700" };
 const statuses = ["planning", "active", "on_hold", "completed"];
 const pageSize = 20;
+
+export const metadata: Metadata = { title: "Projects | Flowboard" };
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const search = await searchParams;
