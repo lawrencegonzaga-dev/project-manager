@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getAiProvider } from "@/lib/ai";
 import { normalizeRecommendationLinks } from "@/lib/ai/recommendation-links";
 import type { AiResponse } from "@/lib/ai/types";
+import { workspaceDateString } from "@/lib/date-only";
 import { buildWorkspaceInsights, type InsightProject, type InsightTask } from "@/lib/ai/workspace-insights";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
 
   const projects = (projectsResult.data ?? []) as InsightProject[];
   const tasks = (tasksResult.data ?? []) as InsightTask[];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = workspaceDateString();
   const fallback = buildWorkspaceInsights(message, projects, tasks, today);
   if (!provider) return Response.json(fallback);
 

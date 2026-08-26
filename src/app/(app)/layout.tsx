@@ -1,4 +1,5 @@
 import { AppShell, type WorkspaceNotification } from "@/components/app-shell";
+import { addDaysToDateString, workspaceDateString } from "@/lib/date-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,15 +8,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const today = new Date();
-  const horizon = new Date(today);
-  horizon.setDate(horizon.getDate() + 7);
+  // Flowboard date-only rule: the 7-day notification horizon and "today"
+  // comparisons use ONE configured workspace time zone on both server and
+  // client (see src/lib/date-only.ts), never server-local time.
+  const horizon = addDaysToDateString(workspaceDateString(), 7);
   const { data: attentionTasks } = await supabase
     .from("tasks")
     .select("id, project_id, title, due_date, priority")
     .neq("status", "done")
     .not("due_date", "is", null)
-    .lte("due_date", horizon.toISOString().slice(0, 10))
+    .lte("due_date", horizon)
     .order("due_date", { ascending: true })
     .limit(8);
   const notifications: WorkspaceNotification[] = (attentionTasks ?? [])

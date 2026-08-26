@@ -6,6 +6,7 @@ import { CalendarClock, GripVertical } from "lucide-react";
 import { startTransition, useState } from "react";
 import { updateTaskField } from "@/app/actions/tasks";
 import { useToast } from "@/components/toast-provider";
+import { formatDateOnly } from "@/lib/date-only";
 
 type Task = { id: string; title: string; description: string; status: string; priority: string; due_date: string | null };
 type Status = "todo" | "in_progress" | "done";
@@ -35,7 +36,7 @@ function TaskCard({ projectId, task }: { projectId: string; task: Task }) {
       {task.description && <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">{task.description}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${priorityClasses[task.priority] ?? priorityClasses.low}`}>{task.priority}</span>
-        {task.due_date && <span className="inline-flex items-center gap-1 text-xs text-slate-500"><CalendarClock className="size-3.5" /> {new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(`${task.due_date}T00:00:00`))}</span>}
+        {task.due_date && <span className="inline-flex items-center gap-1 text-xs text-slate-500"><CalendarClock className="size-3.5" /> {formatDateOnly(task.due_date)}</span>}
       </div>
     </article>
   );

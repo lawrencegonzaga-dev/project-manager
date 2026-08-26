@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Bell, Bot, CalendarDays, LayoutDashboard, Menu, PanelLeftClose, Plus, Settings, X } from "lucide-react";
 import { signOut } from "@/app/actions/auth";
+import { formatDateOnly, workspaceDateString } from "@/lib/date-only";
 import { ToastProvider } from "@/components/toast-provider";
 
 export type WorkspaceNotification = { id: string; projectId: string; title: string; dueDate: string; priority: string };
@@ -23,10 +24,10 @@ function initials(name: string) {
 }
 
 function dueText(value: string) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = workspaceDateString();
   if (value < today) return "Overdue";
   if (value === today) return "Due today";
-  return `Due ${new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(`${value}T00:00:00`))}`;
+  return `Due ${formatDateOnly(value)}`;
 }
 
 function Sidebar({ onNavigate, user }: { onNavigate?: () => void; user: { name: string; email: string } }) {
@@ -54,6 +55,7 @@ function Sidebar({ onNavigate, user }: { onNavigate?: () => void; user: { name: 
 
 function Notifications({ items }: { items: WorkspaceNotification[] }) {
   const [open, setOpen] = useState(false);
+  const today = workspaceDateString();
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger className="relative grid size-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100" aria-label={`Notifications${items.length ? `, ${items.length} items need attention` : ""}`}><Bell className="size-5" />{items.length > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-rose-500 ring-2 ring-white" />}</Popover.Trigger>
@@ -61,7 +63,7 @@ function Notifications({ items }: { items: WorkspaceNotification[] }) {
         <Popover.Positioner sideOffset={8} align="end" className="z-50">
           <Popover.Popup className="w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
             <div className="flex items-center justify-between px-3 py-2"><div><Popover.Title className="font-semibold">Needs attention</Popover.Title><Popover.Description className="text-xs text-slate-500">Upcoming and overdue task deadlines.</Popover.Description></div><Popover.Close className="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Close notifications"><X className="size-4" /></Popover.Close></div>
-            {items.length ? <div className="mt-1 max-h-80 space-y-1 overflow-y-auto">{items.map((item) => <Link key={item.id} href={`/projects/${item.projectId}/tasks/${item.id}`} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 hover:bg-slate-50"><div className="flex items-start justify-between gap-3"><p className="min-w-0 truncate text-sm font-medium text-slate-800">{item.title}</p><span className={`shrink-0 text-xs font-medium ${item.dueDate < new Date().toISOString().slice(0, 10) ? "text-rose-600" : "text-amber-700"}`}>{dueText(item.dueDate)}</span></div><p className="mt-1 text-xs capitalize text-slate-500">{item.priority} priority</p></Link>)}</div> : <div className="m-1 rounded-xl bg-slate-50 px-4 py-6 text-center"><p className="text-sm font-medium text-slate-700">You are all caught up</p><p className="mt-1 text-xs text-slate-500">No task deadlines need attention.</p></div>}
+            {items.length ? <div className="mt-1 max-h-80 space-y-1 overflow-y-auto">{items.map((item) => <Link key={item.id} href={`/projects/${item.projectId}/tasks/${item.id}`} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 hover:bg-slate-50"><div className="flex items-start justify-between gap-3"><p className="min-w-0 truncate text-sm font-medium text-slate-800">{item.title}</p><span className={`shrink-0 text-xs font-medium ${item.dueDate < today ? "text-rose-600" : "text-amber-700"}`}>{dueText(item.dueDate)}</span></div><p className="mt-1 text-xs capitalize text-slate-500">{item.priority} priority</p></Link>)}</div> : <div className="m-1 rounded-xl bg-slate-50 px-4 py-6 text-center"><p className="text-sm font-medium text-slate-700">You are all caught up</p><p className="mt-1 text-xs text-slate-500">No task deadlines need attention.</p></div>}
             <Link href="/calendar" onClick={() => setOpen(false)} className="mt-1 flex h-9 items-center justify-center rounded-xl text-sm font-medium text-indigo-600 hover:bg-indigo-50">Open calendar</Link>
           </Popover.Popup>
         </Popover.Positioner>
