@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getAiProvider } from "@/lib/ai";
+import { normalizeRecommendationLinks } from "@/lib/ai/recommendation-links";
 import type { AiResponse } from "@/lib/ai/types";
 import { buildWorkspaceInsights, type InsightProject, type InsightTask } from "@/lib/ai/workspace-insights";
 import { createClient } from "@/lib/supabase/server";
@@ -24,24 +25,36 @@ export async function POST(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "Please sign in to use the project assistant." }, { status: 401 });
 
+  // Complete lightweight workspace data. Deterministic insights and totals must
+  // describe the entire workspace, so these reads are intentionally unlimited.
+  // Descriptions are deliberately excluded here and appear only in the bounded
+  // provider context below.
+  const provider = getAiProvider();
   const [projectsResult, tasksResult] = await Promise.all([
-    supabase.from("projects").select("id, name, status, due_date").order("updated_at", { ascending: false }).limit(30),
-    supabase.from("tasks").select("id, project_id, title, description, status, priority, due_date, updated_at").order("updated_at", { ascending: false }).limit(100),
+    supabase.from("projects").select("id, name, status, due_date").order("updated_at", { ascending: false }),
+    supabase.from("tasks").select("id, project_id, title, status, priority, due_date").order("updated_at", { ascending: false }),
   ]);
   if (projectsResult.error || tasksResult.error) return Response.json({ error: "Your workspace data could not be loaded." }, { status: 500 });
 
   const projects = (projectsResult.data ?? []) as InsightProject[];
-  const tasks = (tasksResult.data ?? []) as (InsightTask & { description?: string; updated_at?: string })[];
+  const tasks = (tasksResult.data ?? []) as InsightTask[];
   const today = new Date().toISOString().slice(0, 10);
   const fallback = buildWorkspaceInsights(message, projects, tasks, today);
-  const provider = getAiProvider();
   if (!provider) return Response.json(fallback);
 
+  // Bounded provider context: the model only receives a capped latest-activity
+  // slice with trimmed descriptions, never the full workspace. Project names
+  // resolve against the complete dataset above, so a recent task is never
+  // labeled "Unknown project" when its project exists in the workspace.
+  const contextTasksResult = await supabase.from("tasks").select("id, project_id, title, description, status, priority, due_date, updated_at").order("updated_at", { ascending: false }).limit(100);
+  if (contextTasksResult.error) return Response.json({ error: "Your workspace data could not be loaded." }, { status: 500 });
+
+  const contextTasks = (contextTasksResult.data ?? []) as (InsightTask & { description?: string })[];
   const projectNames = new Map(projects.map((project) => [project.id, project.name]));
   const context = JSON.stringify({
     today,
-    projects,
-    tasks: tasks.map((task) => ({
+    projects: projects.slice(0, 30),
+    tasks: contextTasks.map((task) => ({
       ...task,
       project: projectNames.get(task.project_id) ?? "Unknown project",
       description: task.description?.slice(0, 500),
@@ -51,15 +64,9 @@ export async function POST(request: Request) {
 
   try {
     const parsed = responseSchema.parse(JSON.parse(await provider.generate(prompt)));
-    const validTaskIds = new Set(tasks.map((task) => task.id));
-    const validProjectIds = new Set(projects.map((project) => project.id));
     const response: AiResponse = {
       ...parsed,
-      recommendations: parsed.recommendations.map((item) => ({
-        ...item,
-        taskId: item.taskId && validTaskIds.has(item.taskId) ? item.taskId : undefined,
-        projectId: item.projectId && validProjectIds.has(item.projectId) ? item.projectId : undefined,
-      })),
+      recommendations: normalizeRecommendationLinks(parsed.recommendations, tasks, projects.map((project) => project.id)),
       mode: "generative",
       provider: provider.label,
     };

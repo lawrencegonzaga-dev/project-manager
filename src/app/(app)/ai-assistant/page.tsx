@@ -8,8 +8,16 @@ export const metadata: Metadata = { title: "Project Assistant | Flowboard" };
 
 export default async function AssistantPage() {
   const supabase = await createClient();
-  const { data: projects } = await supabase.from("projects").select("id, name").order("updated_at", { ascending: false }).limit(30);
+  const { data: projects, error } = await supabase.from("projects").select("id, name").order("updated_at", { ascending: false });
+  if (error) {
+    throw new Error("Unable to load your projects. Please try again.");
+  }
   const providerInfo = getAiProviderInfo();
+  const providerNotice = providerInfo.configured
+    ? providerInfo.local
+      ? `${providerInfo.label} is configured through an Ollama endpoint. Relevant workspace context is sent to that configured endpoint to generate answers.`
+      : `${providerInfo.label} is an external provider. Relevant workspace context, including some task descriptions, is sent to it to generate answers.`
+    : "No generative provider is configured. Flowboard uses private, deterministic workspace analysis and never sends your data to an external model.";
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -22,11 +30,7 @@ export default async function AssistantPage() {
         <div className="inline-flex items-center gap-2 text-xs text-slate-500"><LockKeyhole className="size-4 text-emerald-600" /> Workspace access is verified on the server</div>
       </header>
       <AiAssistant providerInfo={providerInfo} projects={projects ?? []} />
-      <p className="text-center text-xs leading-5 text-slate-400">
-        {providerInfo.configured
-          ? `${providerInfo.label} is configured. Review generated output before adding it to a project.`
-          : "No generative provider is configured. Flowboard uses private, deterministic workspace analysis and never sends your data to an external model."}
-      </p>
+      <p className="text-center text-xs leading-5 text-slate-400">{providerNotice} Review generated output before adding it to a project.</p>
     </div>
   );
 }

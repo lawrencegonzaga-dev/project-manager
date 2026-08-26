@@ -32,4 +32,14 @@ describe("buildWorkspaceInsights", () => {
     expect(result.suggestions).toHaveLength(6);
     expect(result.suggestions[0]).toContain("notifications");
   });
+
+  it("summarizes every provided project and task, even beyond former API caps", () => {
+    const manyProjects: InsightProject[] = Array.from({ length: 35 }, (_, index) => ({ id: `project-${index}`, name: `Project ${index}`, status: index < 4 ? "active" : "planning", due_date: null }));
+    const manyTasks: InsightTask[] = Array.from({ length: 120 }, (_, index) => ({ id: `task-${index}`, project_id: `project-${index % 35}`, title: `Task ${index}`, status: index < 6 ? "done" : "todo", priority: "low", due_date: null }));
+    const result = buildWorkspaceInsights("Summarize my projects", manyProjects, manyTasks, "2026-08-20");
+    expect(result.answer).toContain("35 projects");
+    expect(result.answer).toContain("4 active");
+    expect(result.answer).toContain("120 tasks");
+    expect(result.answer).toContain("6 tasks are complete");
+  });
 });
