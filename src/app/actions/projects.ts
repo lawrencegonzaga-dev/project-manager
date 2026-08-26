@@ -42,8 +42,8 @@ export async function updateProject(id: string, _: ProjectFormState, formData: F
   const parsed = parseProject(formData);
   if ("state" in parsed) return parsed.state!;
   const { supabase, user } = await currentUser();
-  const { error } = await supabase.from("projects").update({ name: parsed.data.name, description: parsed.data.description, status: parsed.data.status, start_date: parsed.data.startDate || null, due_date: parsed.data.dueDate || null, updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", user.id);
-  if (error) return { error: "Unable to update the project. Please try again." };
+  const { data, error } = await supabase.from("projects").update({ name: parsed.data.name, description: parsed.data.description, status: parsed.data.status, start_date: parsed.data.startDate || null, due_date: parsed.data.dueDate || null, updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", user.id).select("id").maybeSingle();
+  if (error || !data) return { error: "Unable to update the project. Please try again." };
   revalidatePath("/projects");
   revalidatePath(`/projects/${id}`);
   redirect(`/projects/${id}`);

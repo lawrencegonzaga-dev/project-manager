@@ -49,8 +49,8 @@ export async function updateTask(projectId: string, taskId: string, _: TaskFormS
   const parsed = parseTask(formData);
   if ("state" in parsed) return parsed.state!;
   const { supabase, user } = await requireOwnedProject(projectId);
-  const { error } = await supabase.from("tasks").update({ title: parsed.data.title, description: parsed.data.description, status: parsed.data.status, priority: parsed.data.priority, due_date: parsed.data.dueDate || null, updated_at: new Date().toISOString() }).eq("id", taskId).eq("project_id", projectId).eq("owner_id", user.id);
-  if (error) return { error: "Unable to update the task. Please try again." };
+  const { data, error } = await supabase.from("tasks").update({ title: parsed.data.title, description: parsed.data.description, status: parsed.data.status, priority: parsed.data.priority, due_date: parsed.data.dueDate || null, updated_at: new Date().toISOString() }).eq("id", taskId).eq("project_id", projectId).eq("owner_id", user.id).select("id").maybeSingle();
+  if (error || !data) return { error: "Unable to update the task. Please try again." };
   revalidatePath(`/projects/${projectId}`);
   revalidatePath(`/projects/${projectId}/tasks/${taskId}`);
   redirect(`/projects/${projectId}`);
@@ -68,8 +68,8 @@ export async function updateTaskField(projectId: string, taskId: string, field: 
   const valid = field === "status" ? ["todo", "in_progress", "done"] : ["low", "medium", "high", "urgent"];
   if (!valid.includes(value)) return { error: "Invalid value." };
   const { supabase, user } = await requireOwnedProject(projectId);
-  const { error } = await supabase.from("tasks").update({ [field]: value, updated_at: new Date().toISOString() }).eq("id", taskId).eq("project_id", projectId).eq("owner_id", user.id);
-  if (error) return { error: "Unable to update task." };
+  const { data, error } = await supabase.from("tasks").update({ [field]: value, updated_at: new Date().toISOString() }).eq("id", taskId).eq("project_id", projectId).eq("owner_id", user.id).select("id").maybeSingle();
+  if (error || !data) return { error: "Unable to update task." };
   revalidatePath(`/projects/${projectId}`);
   revalidatePath("/dashboard");
   return { success: true };
