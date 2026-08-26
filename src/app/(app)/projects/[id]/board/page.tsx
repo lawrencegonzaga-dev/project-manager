@@ -14,6 +14,9 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
     supabase.from("projects").select("id, name").eq("id", id).maybeSingle(),
     supabase.from("tasks").select("id, title, description, status, priority, due_date").eq("project_id", id).order("created_at", { ascending: false }),
   ]);
+  if (projectResult.error) {
+    throw new Error("Unable to load this project. Please try again.");
+  }
   if (!projectResult.data) notFound();
 
   return (

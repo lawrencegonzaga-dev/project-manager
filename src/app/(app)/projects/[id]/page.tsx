@@ -23,7 +23,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const { error: errorParam, ...taskSearch } = await searchParams;
   const errorMessage = errorParam ? errorMessages[errorParam] ?? null : null;
   const supabase = await createClient();
-  const { data: project } = await supabase.from("projects").select("id, name, description, status, start_date, due_date, created_at, updated_at").eq("id", id).maybeSingle();
+  const { data: project, error } = await supabase.from("projects").select("id, name, description, status, start_date, due_date, created_at, updated_at").eq("id", id).maybeSingle();
+  if (error) {
+    throw new Error("Unable to load this project. Please try again.");
+  }
   if (!project) notFound();
   const status = project.status as keyof typeof statusLabels;
 

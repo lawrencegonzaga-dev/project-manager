@@ -30,7 +30,10 @@ function parseTask(formData: FormData) {
 
 async function requireOwnedProject(projectId: string) {
   const { supabase, user } = await currentUser();
-  const { data: project } = await supabase.from("projects").select("id").eq("id", projectId).eq("owner_id", user.id).maybeSingle();
+  const { data: project, error } = await supabase.from("projects").select("id").eq("id", projectId).eq("owner_id", user.id).maybeSingle();
+  if (error) {
+    throw new Error("Unable to verify this project. Please try again.");
+  }
   if (!project) notFound();
   return { supabase, user };
 }
