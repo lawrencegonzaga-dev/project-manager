@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -24,15 +24,22 @@ export async function signUp(_: AuthFormState, formData: FormData): Promise<Auth
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
 
   const supabase = await createClient();
-  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { data: { full_name: parsed.data.name }, emailRedirectTo: `${origin}/auth/confirm` },
+    options: { data: { full_name: parsed.data.name }, emailRedirectTo: `${siteUrl}/auth/confirm` },
   });
 
-  if (error) return { error: error.message };
-  if (data.user?.identities?.length === 0) return { error: "An account already exists for this email address." };
+  if (error) {
+    return { error: "We couldn't create your account. Please try again." };
+  }
+
+  if (data.user?.identities?.length === 0) {
+    return {
+      error: "We couldn't create your account. Try signing in or use a different email.",
+    };
+  }
   if (!data.session) return { message: "Check your email to confirm your account, then sign in." };
   redirect("/dashboard");
 }

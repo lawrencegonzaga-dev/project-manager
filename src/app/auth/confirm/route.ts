@@ -12,6 +12,6 @@ export async function GET(request: NextRequest) {
   }
 
   destination.pathname = "/login";
-  destination.searchParams.set("error", "Unable to confirm your email. Please try signing in.");
+  destination.searchParams.set("error", "confirm");
   return NextResponse.redirect(destination);
 }
