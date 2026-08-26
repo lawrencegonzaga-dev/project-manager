@@ -12,7 +12,7 @@ Deployment URL to be added after production deployment.
 
 - Email/password authentication with persistent or session-only sign-in.
 - Private project and task CRUD with server-side validation.
-- Dashboard metrics, progress summaries, recent activity, and task charts.
+- Dashboard metrics, progress summaries, recently updated tasks, and task charts.
 - Project and task search, filtering, sorting, and server-side pagination.
 - Quick task status and priority updates with optimistic feedback.
 - Drag-and-drop project board with accessible status updates.
@@ -30,7 +30,36 @@ Deployment URL to be added after production deployment.
 - Tailwind CSS
 - Supabase Auth, PostgreSQL, and Row Level Security
 - Zod validation
+- Base UI primitives (dialogs, popovers)
+- dnd-kit (Kanban drag-and-drop with keyboard support)
 - Recharts
+- Vitest
+
+## Key engineering decisions
+
+- **RLS as the authorization boundary.** Every query runs as the authenticated
+  user against Row Level Security policies scoped to `owner_id`; server actions
+  add explicit ownership checks, but the database stays the final gate.
+- **Matched validation layers.** Server-side Zod schemas mirror database CHECK
+  constraints (name/title/description lengths, date ordering), so application
+  rules and data integrity cannot drift apart.
+- **Truthful activity semantics.** There is no completion timestamp column, so
+  the dashboard labels work as Created/Updated only, and the calendar presents
+  done tasks by scheduled due date without claiming completion recency.
+- **Optimistic Kanban updates.** Status changes render immediately, then roll
+  back with an error toast if the server rejects the move.
+- **Deterministic AI first.** Workspace insights are computed locally over the
+  complete lightweight dataset; when a generative provider is configured it
+  receives a separate bounded context slice (capped rows, trimmed descriptions).
+  Provider responses are schema-validated and recommendation IDs are normalized
+  so links always resolve inside the user's own workspace.
+- **Literal-safe search.** User input is escaped into PostgREST literal patterns
+  before `imatch` filtering, preventing wildcard/operator injection.
+- **One workspace time zone.** Date-only logic ("today", overdue, horizons,
+  calendar buckets, AI context) derives dates from a single configured time zone
+  shared by server and client; stored PostgreSQL DATE values render their literal
+  day without timezone shifting.
+
 
 ## Architecture
 
@@ -73,10 +102,23 @@ rate-limit follow-up.
 
 Flowboard works without an AI model. Built-in workspace insights deterministically
 rank open tasks, summarize progress, identify overdue work, and generate reviewable
-planning templates. An optional Ollama or OpenAI-compatible provider can add more
-flexible answers. Provider output is schema-validated, IDs are checked against the
-authenticated workspace, and failures fall back to built-in insights. Suggested
-tasks remain drafts until the user reviews and submits the normal task form.
+planning templates using complete lightweight workspace data.
+
+Privacy behavior depends on provider configuration:
+
+- **No provider configured:** analysis happens entirely in Flowboard's own
+  deterministic code; nothing leaves your workspace.
+- **Ollama configured:** relevant workspace context is sent to your configured
+  Ollama endpoint to generate answers.
+- **OpenAI-compatible provider configured:** a bounded slice of relevant
+  workspace context (capped rows, trimmed descriptions) may be sent externally
+  to that provider for generative answers.
+
+In all cases provider output is schema-validated, IDs are normalized against the
+authenticated workspace so recommendations link correctly, and provider failures
+fall back to built-in insights. Suggested tasks remain drafts until the user
+reviews and submits the normal task form. Flowboard makes no claims about
+provider-side data retention or deletion policies.
 
 ## Screenshots
 
@@ -118,6 +160,8 @@ Capture and add the following after deploying with representative demo data:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL used by browser and server clients. |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable client key. |
+| `SITE_URL` | Base URL used for auth email redirects (defaults to `http://localhost:3000`). |
+| `NEXT_PUBLIC_FLOWBOARD_TIME_ZONE` | Single workspace time zone for all date-only business logic, used identically on server and client. Defaults to `Asia/Manila`. This is public configuration, not a secret. |
 | `AI_PROVIDER` | Optional: `openai-compatible` or `ollama`. Leave empty to use built-in workspace insights. |
 | `AI_BASE_URL` | OpenAI-compatible chat-completions base URL. |
 | `AI_API_KEY` | Server-only key for an OpenAI-compatible provider. |
@@ -131,9 +175,9 @@ Do not commit `.env` files. Never expose a Supabase service-role key in a
 ## Verification
 
 ```bash
-npm run lint
-npm run test
-npm run build
+npm run lint    # ESLint
+npm run test    # Vitest unit tests (pure logic: search escaping, date/timezone rules, AI normalization)
+npm run build   # production build + type checking
 npm audit --omit=dev
 ```
 
