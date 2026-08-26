@@ -17,12 +17,12 @@ export function TaskForm({ projectId, task, initialTitle = "" }: { projectId: st
     <form action={formAction} className="space-y-5">
       <div>
         <label className="text-sm font-medium text-slate-700" htmlFor="title">Title</label>
-        <input className={inputClass} id="title" name="title" defaultValue={task?.title ?? initialTitle} required autoFocus aria-invalid={Boolean(state.fieldErrors?.title)} aria-describedby={state.fieldErrors?.title ? "title-error" : undefined} />
+        <input className={inputClass} id="title" name="title" defaultValue={task?.title ?? initialTitle} required autoFocus maxLength={200} aria-invalid={Boolean(state.fieldErrors?.title)} aria-describedby={state.fieldErrors?.title ? "title-error" : undefined} />
         {state.fieldErrors?.title?.[0] && <p id="title-error" className="mt-1.5 text-xs text-rose-600">{state.fieldErrors.title[0]}</p>}
       </div>
       <div>
         <label className="text-sm font-medium text-slate-700" htmlFor="description">Description</label>
-        <textarea className={`${inputClass} h-28 py-2`} id="description" name="description" defaultValue={task?.description ?? ""} aria-invalid={Boolean(state.fieldErrors?.description)} aria-describedby={state.fieldErrors?.description ? "description-error" : undefined} />
+        <textarea className={`${inputClass} h-28 py-2`} id="description" name="description" defaultValue={task?.description ?? ""} maxLength={2000} aria-invalid={Boolean(state.fieldErrors?.description)} aria-describedby={state.fieldErrors?.description ? "description-error" : undefined} />
         {state.fieldErrors?.description?.[0] && <p id="description-error" className="mt-1.5 text-xs text-rose-600">{state.fieldErrors.description[0]}</p>}
       </div>
       <div className="grid gap-5 sm:grid-cols-3">
