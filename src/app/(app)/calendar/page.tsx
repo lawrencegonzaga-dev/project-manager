@@ -56,7 +56,7 @@ export default async function CalendarPage() {
         <Link href="/projects" className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700"><Plus className="size-4" /> Add task from a project</Link>
       </header>
 
-      {tasksResult.error || projectsResult.error ? <p className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">The agenda could not be loaded. Please refresh and try again.</p> : tasks.length ? (
+      {tasksResult.error || projectsResult.error ? <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">The agenda could not be loaded. Please refresh and try again.</p> : tasks.length ? (
         <div className="grid gap-5 xl:grid-cols-2">
           <TaskGroup title="Overdue" description="Open tasks that need immediate attention." tasks={overdue} projectNames={projectNames} tone="danger" />
           <TaskGroup title="Due today" description="Work scheduled for today." tasks={dueToday} projectNames={projectNames} />

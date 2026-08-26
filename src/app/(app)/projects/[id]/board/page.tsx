@@ -29,7 +29,7 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
           <Link href={`/projects/${id}/tasks/new`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700"><Plus className="size-4" /> New task</Link>
         </div>
       </header>
-      {tasksResult.error ? <p className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">The board could not be loaded. Please refresh and try again.</p> : <KanbanBoard projectId={id} initialTasks={tasksResult.data ?? []} />}
+      {tasksResult.error ? <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">The board could not be loaded. Please refresh and try again.</p> : <KanbanBoard projectId={id} initialTasks={tasksResult.data ?? []} />}
     </div>
   );
 }
