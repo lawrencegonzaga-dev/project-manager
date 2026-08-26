@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import { ListFilters } from "@/components/list-filters";
 import { Pagination } from "@/components/pagination";
+import { literalImatchPattern } from "@/lib/postgrest-search";
 import { createClient } from "@/lib/supabase/server";
 
 const statusStyles = { planning: "bg-slate-100 text-slate-700", active: "bg-indigo-50 text-indigo-700", on_hold: "bg-amber-50 text-amber-700", completed: "bg-emerald-50 text-emerald-700" };
@@ -20,7 +21,10 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const requestedPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const supabase = await createClient();
   let query = supabase.from("projects").select("id, name, description, status, due_date", { count: "exact" });
-  if (q) query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%`);
+  if (q) {
+    const pattern = literalImatchPattern(q);
+    query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
+  }
   if (status) query = query.eq("status", status);
   const { data: projects, error, count } = await query.order("created_at", { ascending: false }).range((requestedPage - 1) * pageSize, requestedPage * pageSize - 1);
   const total = count ?? 0;

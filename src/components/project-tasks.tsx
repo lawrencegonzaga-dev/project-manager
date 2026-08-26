@@ -5,6 +5,7 @@ import { DeleteTaskDialog } from "@/components/delete-task-dialog";
 import { ListFilters } from "@/components/list-filters";
 import { Pagination } from "@/components/pagination";
 import { TaskQuickFields } from "@/components/task-quick-fields";
+import { literalImatchPattern } from "@/lib/postgrest-search";
 import { createClient } from "@/lib/supabase/server";
 
 const statuses = ["todo", "in_progress", "done"];
@@ -18,7 +19,7 @@ function weekEnd() { const date = new Date(); date.setHours(0, 0, 0, 0); date.se
 export async function ProjectTasks({ projectId, searchParams }: { projectId: string; searchParams: { q?: string; status?: string; priority?: string; due?: string; sort?: string; page?: string } }) {
   const q = searchParams.q?.trim() ?? ""; const status = statuses.includes(searchParams.status ?? "") ? searchParams.status! : ""; const priority = priorities.includes(searchParams.priority ?? "") ? searchParams.priority! : ""; const due = dueFilters.includes(searchParams.due ?? "") ? searchParams.due! : ""; const sort = sorts.includes(searchParams.sort ?? "") ? searchParams.sort! : "newest"; const parsedPage = Number(searchParams.page); const requestedPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1; const today = new Date().toISOString().slice(0, 10);
   const supabase = await createClient(); let query = supabase.from("tasks").select("id, title, description, status, priority, due_date, created_at", { count: "exact" }).eq("project_id", projectId);
-  if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`); if (status) query = query.eq("status", status); if (priority) query = query.eq("priority", priority); if (due === "overdue") query = query.lt("due_date", today).neq("status", "done"); if (due === "today") query = query.eq("due_date", today); if (due === "week") query = query.gte("due_date", today).lte("due_date", weekEnd()); if (due === "none") query = query.is("due_date", null);
+  if (q) { const pattern = literalImatchPattern(q); query = query.or(`title.imatch.${pattern},description.imatch.${pattern}`); } if (status) query = query.eq("status", status); if (priority) query = query.eq("priority", priority); if (due === "overdue") query = query.lt("due_date", today).neq("status", "done"); if (due === "today") query = query.eq("due_date", today); if (due === "week") query = query.gte("due_date", today).lte("due_date", weekEnd()); if (due === "none") query = query.is("due_date", null);
   if (sort === "oldest") query = query.order("created_at", { ascending: true }); else if (sort === "due_date") query = query.order("due_date", { ascending: true, nullsFirst: false }); else if (sort === "priority") query = query.order("priority_rank", { ascending: true }).order("created_at", { ascending: false }); else if (sort === "updated") query = query.order("updated_at", { ascending: false }); else query = query.order("created_at", { ascending: false });
   const { data: tasks, error, count } = await query.range((requestedPage - 1) * pageSize, requestedPage * pageSize - 1); const total = count ?? 0; const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / pageSize))); const pathname = `/projects/${projectId}`;
   if (!error && requestedPage !== page) {
