@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export async function createClient({ sessionOnly = false }: { sessionOnly?: boolean } = {}) {
+export async function createClient({
+  sessionOnly = false,
+}: { sessionOnly?: boolean } = {}) {
   const cookieStore = await cookies();
 
   return createServerClient(

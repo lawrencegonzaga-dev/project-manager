@@ -12,16 +12,26 @@
 // format sides, so the displayed day always equals the stored day.
 
 /** The one workspace time zone shared by server and client date-only logic. */
-export const FLOWBOARD_TIME_ZONE = process.env.NEXT_PUBLIC_FLOWBOARD_TIME_ZONE?.trim() || "Asia/Manila";
+export const FLOWBOARD_TIME_ZONE =
+  process.env.NEXT_PUBLIC_FLOWBOARD_TIME_ZONE?.trim() || "Asia/Manila";
 
 /**
  * YYYY-MM-DD for the given instant in the workspace time zone.
  * Accepts an explicit timeZone argument so tests can pin behavior
  * deterministically regardless of the machine running them.
  */
-export function workspaceDateString(date = new Date(), timeZone: string = FLOWBOARD_TIME_ZONE): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
-  const value = (type: Intl.DateTimeFormatPart["type"]) => parts.find((part) => part.type === type)?.value ?? "";
+export function workspaceDateString(
+  date = new Date(),
+  timeZone: string = FLOWBOARD_TIME_ZONE,
+): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPart["type"]) =>
+    parts.find((part) => part.type === type)?.value ?? "";
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
@@ -41,6 +51,14 @@ export function endOfWeekDateString(value: string): string {
 }
 
 /** Formats a stored YYYY-MM-DD DATE as short text ("Aug 27") without shifting days. */
-export function formatDateOnly(value: string, options: Intl.DateTimeFormatOptions = {}): string {
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", ...options, timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+export function formatDateOnly(
+  value: string,
+  options: Intl.DateTimeFormatOptions = {},
+): string {
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    ...options,
+    timeZone: "UTC",
+  }).format(new Date(`${value}T00:00:00Z`));
 }

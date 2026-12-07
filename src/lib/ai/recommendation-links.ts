@@ -11,12 +11,25 @@ export type LinkTask = { id: string; project_id: string };
  *   on its own and is kept only if it exists in the workspace.
  * - A standalone projectId is kept only when it exists in the workspace.
  */
-export function normalizeRecommendationLinks(items: AiRecommendation[], tasks: readonly LinkTask[], projectIds: readonly string[]): AiRecommendation[] {
-  const projectByTaskId = new Map(tasks.map((task) => [task.id, task.project_id]));
+export function normalizeRecommendationLinks(
+  items: AiRecommendation[],
+  tasks: readonly LinkTask[],
+  projectIds: readonly string[],
+): AiRecommendation[] {
+  const projectByTaskId = new Map(
+    tasks.map((task) => [task.id, task.project_id]),
+  );
   const knownProjectIds = new Set(projectIds);
-  const validatedProjectId = (projectId?: string) => (projectId && knownProjectIds.has(projectId) ? projectId : undefined);
+  const validatedProjectId = (projectId?: string) =>
+    projectId && knownProjectIds.has(projectId) ? projectId : undefined;
   return items.map((item) => {
-    const ownerProjectId = item.taskId ? projectByTaskId.get(item.taskId) : undefined;
-    return { ...item, taskId: ownerProjectId ? item.taskId : undefined, projectId: ownerProjectId ?? validatedProjectId(item.projectId) };
+    const ownerProjectId = item.taskId
+      ? projectByTaskId.get(item.taskId)
+      : undefined;
+    return {
+      ...item,
+      taskId: ownerProjectId ? item.taskId : undefined,
+      projectId: ownerProjectId ?? validatedProjectId(item.projectId),
+    };
   });
 }

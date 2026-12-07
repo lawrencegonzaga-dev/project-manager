@@ -1,4 +1,9 @@
-export type AiRecommendation = { taskId?: string; projectId?: string; title: string; reason: string };
+export type AiRecommendation = {
+  taskId?: string;
+  projectId?: string;
+  title: string;
+  reason: string;
+};
 export type AiResponse = {
   answer: string;
   recommendations: AiRecommendation[];
@@ -12,4 +17,8 @@ export type AiProvider = {
   local: boolean;
   generate(prompt: string): Promise<string>;
 };
-export type AiProviderInfo = { configured: boolean; label: string; local: boolean };
+export type AiProviderInfo = {
+  configured: boolean;
+  label: string;
+  local: boolean;
+};

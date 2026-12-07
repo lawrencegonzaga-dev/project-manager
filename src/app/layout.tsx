@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Flowboard",
-  description: "A focused workspace for your team.",
+  title: "Flowboard | Personal project management",
+  description:
+    "Plan projects, organize tasks, and keep deadlines in view in one focused personal workspace.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

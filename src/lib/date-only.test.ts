@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addDaysToDateString, endOfWeekDateString, FLOWBOARD_TIME_ZONE, formatDateOnly, workspaceDateString } from "./date-only";
+import {
+  addDaysToDateString,
+  endOfWeekDateString,
+  FLOWBOARD_TIME_ZONE,
+  formatDateOnly,
+  workspaceDateString,
+} from "./date-only";
 
 describe("workspaceDateString", () => {
   it("maps one fixed instant differently per explicit time zone", () => {
@@ -11,17 +17,23 @@ describe("workspaceDateString", () => {
   });
 
   it("keeps the same calendar day one second before the Manila boundary", () => {
-    expect(workspaceDateString(new Date("2026-08-27T15:59:59Z"), "Asia/Manila")).toBe("2026-08-27");
+    expect(
+      workspaceDateString(new Date("2026-08-27T15:59:59Z"), "Asia/Manila"),
+    ).toBe("2026-08-27");
   });
 
   it("falls back to the previous calendar day west of UTC", () => {
     // 02:30Z is still the prior evening where summer DST is UTC-4.
-    expect(workspaceDateString(new Date("2026-08-27T02:30:00Z"), "America/New_York")).toBe("2026-08-26");
+    expect(
+      workspaceDateString(new Date("2026-08-27T02:30:00Z"), "America/New_York"),
+    ).toBe("2026-08-26");
   });
 
   it("defaults to the configured workspace time zone", () => {
     const instant = new Date("2026-08-27T16:30:00Z");
-    expect(workspaceDateString(instant)).toBe(workspaceDateString(instant, FLOWBOARD_TIME_ZONE));
+    expect(workspaceDateString(instant)).toBe(
+      workspaceDateString(instant, FLOWBOARD_TIME_ZONE),
+    );
   });
 });
 
@@ -52,6 +64,12 @@ describe("formatDateOnly", () => {
   it("renders the stored calendar day without shifting it", () => {
     expect(formatDateOnly("2026-08-27")).toBe("Aug 27");
     expect(formatDateOnly("2026-01-01")).toBe("Jan 1");
-    expect(formatDateOnly("2026-03-01", { weekday: "short", month: "short", day: "numeric" })).toBe("Sun, Mar 1");
+    expect(
+      formatDateOnly("2026-03-01", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+    ).toBe("Sun, Mar 1");
   });
 });

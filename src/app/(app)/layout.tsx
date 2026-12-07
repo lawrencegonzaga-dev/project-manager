@@ -3,9 +3,15 @@ import { addDaysToDateString, workspaceDateString } from "@/lib/date-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
   // Flowboard date-only rule: the 7-day notification horizon and "today"
@@ -21,8 +27,27 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .order("due_date", { ascending: true })
     .limit(8);
   const notifications: WorkspaceNotification[] = (attentionTasks ?? [])
-    .filter((task): task is typeof task & { due_date: string } => Boolean(task.due_date))
-    .map((task) => ({ id: task.id, projectId: task.project_id, title: task.title, dueDate: task.due_date, priority: task.priority }));
+    .filter((task): task is typeof task & { due_date: string } =>
+      Boolean(task.due_date),
+    )
+    .map((task) => ({
+      id: task.id,
+      projectId: task.project_id,
+      title: task.title,
+      dueDate: task.due_date,
+      priority: task.priority,
+    }));
 
-  return <AppShell user={{ email: user.email ?? "", name: user.user_metadata.full_name ?? user.email?.split("@")[0] ?? "User" }} notifications={notifications}>{children}</AppShell>;
+  return (
+    <AppShell
+      user={{
+        email: user.email ?? "",
+        name:
+          user.user_metadata.full_name ?? user.email?.split("@")[0] ?? "User",
+      }}
+      notifications={notifications}
+    >
+      {children}
+    </AppShell>
+  );
 }
