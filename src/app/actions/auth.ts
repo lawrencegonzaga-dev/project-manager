@@ -80,6 +80,109 @@ export async function signIn(
   redirect("/dashboard");
 }
 
+const resetPasswordSchema = z.object({
+  email: z.email("Enter a valid email address.").trim(),
+});
+
+export type ResetPasswordFormState = {
+  error?: string;
+  fieldErrors?: { email?: string[] };
+  message?: string;
+};
+
+export async function resetPassword(
+  _: ResetPasswordFormState,
+  formData: FormData,
+): Promise<ResetPasswordFormState> {
+  const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data.email,
+    {
+      redirectTo: `${siteUrl}/auth/reset-password`,
+    },
+  );
+
+  if (error) {
+    return {
+      error: "We couldn't send a reset link. Please try again later.",
+    };
+  }
+
+  return {
+    message:
+      "If an account exists for that email, you'll receive a reset link.",
+  };
+}
+
+const updatePasswordSchema = z
+  .object({
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match.",
+    path: ["confirmPassword"],
+  });
+
+export type UpdatePasswordFormState = {
+  error?: string;
+  fieldErrors?: {
+    password?: string[];
+    confirmPassword?: string[];
+  };
+  message?: string;
+};
+
+export async function updatePassword(
+  _: UpdatePasswordFormState,
+  formData: FormData,
+): Promise<UpdatePasswordFormState> {
+  const parsed = updatePasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+
+  const oob = formData.get("oob") as string;
+  const email = formData.get("email") as string;
+  const password = parsed.data.password;
+
+  if (!oob || !email) {
+    return {
+      error:
+        "Invalid or expired reset link. Please request a new one.",
+    };
+  }
+
+  const supabase = await createClient();
+
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    type: "recovery",
+    token: oob,
+    email,
+  });
+  if (verifyError) {
+    return {
+      error:
+        "Invalid or expired reset link. Please request a new one.",
+    };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return {
+      error: "We couldn't reset your password. Please try again.",
+    };
+  }
+
+  return { message: "Your password has been reset. You can now sign in." };
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();

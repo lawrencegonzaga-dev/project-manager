@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 
 export const metadata: Metadata = { title: "Sign in | Flowboard" };
@@ -36,6 +37,15 @@ export default async function LoginPage({
         )}
 
         <AuthForm mode="login" />
+        <p className="mt-5 text-center text-slate-500">
+          Forgot your password?{" "}
+          <Link
+            href="/forgot-password"
+            className="font-medium text-indigo-600 hover:text-indigo-700"
+          >
+            Reset it
+          </Link>
+        </p>
       </section>
     </main>
   );
