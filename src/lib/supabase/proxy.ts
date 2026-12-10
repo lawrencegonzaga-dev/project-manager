@@ -18,7 +18,7 @@ export async function updateSession(request: NextRequest) {
 
   // The public landing and auth pages do not need a proxy-side token refresh.
   // Skipping it avoids an auth-network request for public visitors.
-  if (pathname === "/" || pathname === "/login" || pathname === "/register") {
+  if (["/", "/demo", "/login", "/register"].includes(pathname)) {
     return response;
   }
 

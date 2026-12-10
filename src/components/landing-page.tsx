@@ -271,10 +271,10 @@ export default function LandingPage() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/login"
+                  href="/demo"
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
                 >
-                  I already have an account
+                  Try demo
                 </Link>
               </div>
 

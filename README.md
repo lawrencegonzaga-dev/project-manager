@@ -4,14 +4,16 @@ A full-stack project management application built with Next.js, TypeScript, and
 Supabase. Flowboard gives each authenticated user a private workspace to plan
 projects, organize tasks, monitor progress, and focus on overdue work.
 
-Requires Node.js 20.9 or newer and npm.
-
 ## Live demo
 
-[Open the deployed app](https://project-manager-flax-six.vercel.app/) (sign-in
-required; a public demo account is not currently provided). See the
-[portfolio demo path](docs/portfolio.md#demo-path) for a short walkthrough using
-synthetic data.
+[Open Flowboard](https://project-manager-flax-six.vercel.app/) and select
+**Try demo** to explore a sample website launch without signing in. Move a task
+on the board, then check the updated dashboard totals. Demo edits reset when
+you reload the page.
+
+![Flowboard demo dashboard with task totals and status and priority charts](docs/screenshots/demo-dashboard.png)
+
+![Flowboard demo Kanban board with sample tasks in To do, In progress, and Done](docs/screenshots/demo-board.png)
 
 ## Features
 
@@ -126,6 +128,8 @@ provider-side data retention or deletion policies.
 
 ## Local development
 
+Requires Node.js 20.9 or newer and npm.
+
 1. Install dependencies:
 
    ```bash
@@ -190,15 +194,9 @@ the required Supabase URL and publishable key on the host, and set `SITE_URL` to
 the deployed origin. Apply the migrations to the intended Supabase project and
 add the deployed origin to Supabase Auth's site URL and redirect URL settings.
 Add AI provider variables only when intentionally enabling an external or local
-model. Create safe demo data with a dedicated account; do not use personal or
-production customer data. The project owner reports that authentication,
-environment configuration, core workflows, persistence, account isolation,
-phone responsiveness/accessibility, and migrations have been tested against
-the deployed setup. This review checked that the public URL redirects signed-out
-visitors to `/login` and that the login page responds successfully; it did not
-retest signed-in workflows or cross-account access.
-See the [portfolio verification record](docs/portfolio.md#verification-record)
-for the distinction between owner-reported live checks and local checks.
+model. The public demo uses sample data in the browser and requires no
+Supabase configuration. Use the [release QA checklist](docs/portfolio.md#manual-release-qa-checklist)
+to verify the signed-in workspace against the deployed Supabase project.
 
 ## Remaining release work
 
@@ -207,8 +205,6 @@ for the distinction between owner-reported live checks and local checks.
   process-local limiter does not reliably protect serverless deployments.
 - Add automated browser tests for authenticated workflows and cross-account
   denial.
-- Provide reviewers with a dedicated demo account and synthetic data, then add
-  genuine screenshots captured from that account.
 
 ## Portfolio summary
 

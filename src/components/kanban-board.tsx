@@ -17,7 +17,7 @@ import { updateTaskField } from "@/app/actions/tasks";
 import { useToast } from "@/components/toast-provider";
 import { formatDateOnly } from "@/lib/date-only";
 
-type Task = {
+export type KanbanTask = {
   id: string;
   title: string;
   description: string;
@@ -25,7 +25,10 @@ type Task = {
   priority: string;
   due_date: string | null;
 };
-type Status = "todo" | "in_progress" | "done";
+export type KanbanStatus = "todo" | "in_progress" | "done";
+type Task = KanbanTask;
+type Status = KanbanStatus;
+type MoveTask = (taskId: string, status: Status) => void;
 
 const columns: {
   id: Status;
@@ -60,7 +63,15 @@ const priorityClasses: Record<string, string> = {
   urgent: "bg-rose-50 text-rose-700",
 };
 
-function TaskCard({ projectId, task }: { projectId: string; task: Task }) {
+function TaskCard({
+  projectId,
+  task,
+  onDemoMove,
+}: {
+  projectId?: string;
+  task: Task;
+  onDemoMove?: MoveTask;
+}) {
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({ id: task.id });
   const style = transform
@@ -73,12 +84,18 @@ function TaskCard({ projectId, task }: { projectId: string; task: Task }) {
       className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition ${isDragging ? "relative z-20 opacity-70 shadow-xl" : "hover:border-indigo-200 hover:shadow-md"}`}
     >
       <div className="flex items-start gap-2">
-        <Link
-          href={`/projects/${projectId}/tasks/${task.id}`}
-          className="min-w-0 flex-1 font-medium leading-5 text-slate-900 hover:text-indigo-700"
-        >
-          {task.title}
-        </Link>
+        {projectId ? (
+          <Link
+            href={`/projects/${projectId}/tasks/${task.id}`}
+            className="min-w-0 flex-1 font-medium leading-5 text-slate-900 hover:text-indigo-700"
+          >
+            {task.title}
+          </Link>
+        ) : (
+          <p className="min-w-0 flex-1 font-medium leading-5 text-slate-900">
+            {task.title}
+          </p>
+        )}
         <button
           type="button"
           className="grid size-7 shrink-0 touch-none place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
@@ -89,6 +106,25 @@ function TaskCard({ projectId, task }: { projectId: string; task: Task }) {
           <GripVertical className="size-4" />
         </button>
       </div>
+      {onDemoMove && (
+        <label className="mt-3 flex items-center gap-2 text-xs text-slate-600">
+          Move to
+          <select
+            aria-label={`Status for ${task.title}`}
+            value={task.status}
+            onChange={(event) =>
+              onDemoMove(task.id, event.target.value as Status)
+            }
+            className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-slate-900"
+          >
+            {columns.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {task.description && (
         <p className="mt-2 line-clamp-2 text-sm leading-5 text-slate-500">
           {task.description}
@@ -115,10 +151,12 @@ function BoardColumn({
   projectId,
   column,
   tasks,
+  onDemoMove,
 }: {
-  projectId: string;
+  projectId?: string;
   column: (typeof columns)[number];
   tasks: Task[];
+  onDemoMove?: MoveTask;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   return (
@@ -143,7 +181,12 @@ function BoardColumn({
       </header>
       <div className="mt-2 space-y-3">
         {tasks.map((task) => (
-          <TaskCard key={task.id} projectId={projectId} task={task} />
+          <TaskCard
+            key={task.id}
+            projectId={projectId}
+            task={task}
+            onDemoMove={onDemoMove}
+          />
         ))}
         {tasks.length === 0 && (
           <div className="grid min-h-28 place-items-center rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 text-center text-xs leading-5 text-slate-500">
@@ -158,11 +201,13 @@ function BoardColumn({
 export function KanbanBoard({
   projectId,
   initialTasks,
-}: {
-  projectId: string;
-  initialTasks: Task[];
-}) {
-  const [tasks, setTasks] = useState(initialTasks);
+  onDemoMove,
+}: { initialTasks: Task[] } & (
+  | { projectId: string; onDemoMove?: never }
+  | { projectId?: never; onDemoMove: MoveTask }
+)) {
+  const [workspaceTasks, setTasks] = useState(initialTasks);
+  const tasks = onDemoMove ? initialTasks : workspaceTasks;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor),
@@ -175,6 +220,10 @@ export function KanbanBoard({
     if (!status || !columns.some((column) => column.id === status)) return;
     const task = tasks.find((item) => item.id === taskId);
     if (!task || task.status === status) return;
+    if (onDemoMove) {
+      onDemoMove(taskId, status);
+      return;
+    }
     const previousStatus = task.status;
     setTasks((current) =>
       current.map((item) => (item.id === taskId ? { ...item, status } : item)),
@@ -205,6 +254,7 @@ export function KanbanBoard({
             projectId={projectId}
             column={column}
             tasks={tasks.filter((task) => task.status === column.id)}
+            onDemoMove={onDemoMove}
           />
         ))}
       </div>
