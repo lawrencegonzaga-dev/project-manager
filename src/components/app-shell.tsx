@@ -1,5 +1,6 @@
 "use client";
 
+import { FlowboardMark } from "@/components/flowboard-mark";
 import { Dialog } from "@base-ui/react/dialog";
 import { Popover } from "@base-ui/react/popover";
 import Link from "next/link";
@@ -67,9 +68,7 @@ function Sidebar({
         className="flex items-center gap-3 px-2"
         onClick={onNavigate}
       >
-        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-bold text-white shadow-sm">
-          F
-        </span>
+        <FlowboardMark size={36} />
         <span>
           <span className="block text-lg font-semibold tracking-tight">
             Flowboard

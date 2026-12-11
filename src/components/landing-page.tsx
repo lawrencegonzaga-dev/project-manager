@@ -1,4 +1,6 @@
+import { FlowboardMark } from "@/components/flowboard-mark";
 import Link from "next/link";
+import { LandingAuthTrigger } from "@/components/landing-auth";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -60,9 +62,7 @@ function Brand() {
       aria-label="Flowboard home"
       className="inline-flex items-center gap-3 rounded-lg"
     >
-      <span className="grid size-10 place-items-center rounded-xl bg-indigo-600 text-lg font-semibold text-white shadow-sm shadow-indigo-200">
-        F
-      </span>
+      <FlowboardMark size={40} />
       <span className="text-lg font-semibold tracking-tight text-slate-950">
         Flowboard
       </span>
@@ -222,19 +222,19 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              href="/login"
+            <LandingAuthTrigger
+              mode="login"
               className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-950 sm:px-4"
             >
               Sign in
-            </Link>
-            <Link
-              href="/register"
+            </LandingAuthTrigger>
+            <LandingAuthTrigger
+              mode="register"
               className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-200 hover:bg-indigo-700 sm:px-4"
             >
               Get started
               <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </LandingAuthTrigger>
           </div>
         </div>
       </header>
@@ -248,8 +248,8 @@ export default function LandingPage() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-8 lg:py-24">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm">
-                <Sparkles size={14} aria-hidden="true" />
-                A personal project management workspace
+                <Sparkles size={14} aria-hidden="true" />A personal project
+                management workspace
               </div>
 
               <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
@@ -263,13 +263,13 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/register"
+                <LandingAuthTrigger
+                  mode="register"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200/70 hover:bg-indigo-700"
                 >
                   Create your workspace
                   <ArrowRight size={16} aria-hidden="true" />
-                </Link>
+                </LandingAuthTrigger>
                 <Link
                   href="/demo"
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:border-indigo-200 hover:text-indigo-700"
@@ -317,8 +317,8 @@ export default function LandingPage() {
                 Your project work, in one place.
               </h2>
               <p className="mt-4 text-base leading-7 text-slate-600">
-                Keep the plan, daily tasks, and deadlines connected as a
-                project moves forward.
+                Keep the plan, daily tasks, and deadlines connected as a project
+                moves forward.
               </p>
             </div>
 
@@ -363,13 +363,13 @@ export default function LandingPage() {
                 Start with the outcome, organize the next actions, and use
                 progress and due dates to decide what needs your attention.
               </p>
-              <Link
-                href="/register"
+              <LandingAuthTrigger
+                mode="register"
                 className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:text-indigo-800"
               >
                 Start organizing
                 <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
+              </LandingAuthTrigger>
             </div>
 
             <ol className="grid gap-3 sm:grid-cols-3">
@@ -427,18 +427,17 @@ export default function LandingPage() {
                   A workspace for your own projects.
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
-                  Flowboard keeps your project planning focused on your
-                  account, with projects and tasks organized around the way
-                  you work.
+                  Flowboard keeps your project planning focused on your account,
+                  with projects and tasks organized around the way you work.
                 </p>
               </div>
-              <Link
-                href="/register"
+              <LandingAuthTrigger
+                mode="register"
                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 sm:ml-auto"
               >
                 Get started
                 <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+              </LandingAuthTrigger>
             </div>
           </div>
         </section>
@@ -461,19 +460,19 @@ export default function LandingPage() {
                 deadlines together.
               </p>
               <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-                <Link
-                  href="/register"
+                <LandingAuthTrigger
+                  mode="register"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-indigo-50"
                 >
                   Create your workspace
                   <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/login"
+                </LandingAuthTrigger>
+                <LandingAuthTrigger
+                  mode="login"
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-700 px-6 py-3 text-sm font-semibold text-white hover:border-slate-500 hover:bg-white/5"
                 >
                   Sign in
-                </Link>
+                </LandingAuthTrigger>
               </div>
             </div>
           </div>
@@ -483,9 +482,7 @@ export default function LandingPage() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-sm font-semibold text-white">
-              F
-            </span>
+            <FlowboardMark size={32} />
             <span className="text-sm font-semibold text-slate-900">
               Flowboard
             </span>
@@ -494,18 +491,18 @@ export default function LandingPage() {
             </span>
           </div>
           <div className="flex items-center gap-5 text-sm">
-            <Link
-              href="/login"
+            <LandingAuthTrigger
+              mode="login"
               className="font-medium text-slate-600 hover:text-indigo-700"
             >
               Sign in
-            </Link>
-            <Link
-              href="/register"
+            </LandingAuthTrigger>
+            <LandingAuthTrigger
+              mode="register"
               className="font-medium text-slate-600 hover:text-indigo-700"
             >
               Create account
-            </Link>
+            </LandingAuthTrigger>
           </div>
         </div>
       </footer>

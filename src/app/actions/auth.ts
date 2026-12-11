@@ -4,7 +4,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { rememberedEmailCookie, rememberMaxAge, rememberSessionCookie } from "@/lib/supabase/session-cookies";
+import {
+  rememberedEmailCookie,
+  rememberMaxAge,
+  rememberSessionCookie,
+} from "@/lib/supabase/session-cookies";
 
 export type AuthFormState = {
   error?: string;
@@ -172,8 +176,7 @@ export async function updatePassword(
 
   if (!oob || !email) {
     return {
-      error:
-        "Invalid or expired reset link. Please request a new one.",
+      error: "Invalid or expired reset link. Please request a new one.",
     };
   }
 
@@ -186,8 +189,7 @@ export async function updatePassword(
   });
   if (verifyError) {
     return {
-      error:
-        "Invalid or expired reset link. Please request a new one.",
+      error: "Invalid or expired reset link. Please request a new one.",
     };
   }
 

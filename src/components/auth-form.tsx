@@ -3,8 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Eye, EyeOff } from "lucide-react";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { getRememberedEmail, signIn, signUp, type AuthFormState } from "@/app/actions/auth";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  getRememberedEmail,
+  signIn,
+  signUp,
+  type AuthFormState,
+} from "@/app/actions/auth";
 
 const initialState: AuthFormState = {};
 
@@ -74,7 +85,15 @@ function Field({
   );
 }
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+type AuthMode = "login" | "register";
+
+export function AuthForm({
+  mode,
+  onModeChange,
+}: {
+  mode: AuthMode;
+  onModeChange?: (mode: AuthMode) => void;
+}) {
   const isRegister = mode === "register";
   const router = useRouter();
   const [state, action, pending] = useActionState(
@@ -89,23 +108,27 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     if (isRegister || !form) return;
     let active = true;
     let interacted = false;
-    const markInteracted = () => { interacted = true; };
+    const markInteracted = () => {
+      interacted = true;
+    };
     form.addEventListener("input", markInteracted);
-    void getRememberedEmail().then((email) => {
-      if (!active || interacted || !email) return;
-      const emailField = form.elements.namedItem("email");
-      const rememberField = form.elements.namedItem("remember");
-      if (emailField instanceof HTMLInputElement && !emailField.value) {
-        emailField.defaultValue = email;
-        emailField.value = email;
-      }
-      if (rememberField instanceof HTMLInputElement) {
-        rememberField.defaultChecked = true;
-        rememberField.checked = true;
-      }
-    }).catch(() => {
-      // Sign-in remains available if the preference cannot be loaded.
-    });
+    void getRememberedEmail()
+      .then((email) => {
+        if (!active || interacted || !email) return;
+        const emailField = form.elements.namedItem("email");
+        const rememberField = form.elements.namedItem("remember");
+        if (emailField instanceof HTMLInputElement && !emailField.value) {
+          emailField.defaultValue = email;
+          emailField.value = email;
+        }
+        if (rememberField instanceof HTMLInputElement) {
+          rememberField.defaultChecked = true;
+          rememberField.checked = true;
+        }
+      })
+      .catch(() => {
+        // Sign-in remains available if the preference cannot be loaded.
+      });
     return () => {
       active = false;
       form.removeEventListener("input", markInteracted);
@@ -131,6 +154,25 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     return () =>
       document.removeEventListener("visibilitychange", refreshSessionOnReturn);
   }, [pending, router]);
+
+  function modeLink(target: AuthMode, className: string, label: ReactNode) {
+    return onModeChange ? (
+      <button
+        type="button"
+        className={className}
+        onClick={() => onModeChange(target)}
+      >
+        {label}
+      </button>
+    ) : (
+      <Link
+        href={target === "login" ? "/login" : "/register"}
+        className={className}
+      >
+        {label}
+      </Link>
+    );
+  }
 
   if (isRegister && state.confirmationEmail) {
     return (
@@ -162,18 +204,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               won&apos;t create a second account for the same email.
             </p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-              <Link
-                href="/login"
-                className="text-indigo-700 hover:text-indigo-800"
-              >
-                Go to sign in
-              </Link>
-              <Link
-                href="/register"
-                className="text-slate-600 hover:text-slate-800"
-              >
-                Use a different email
-              </Link>
+              {modeLink(
+                "login",
+                "text-indigo-700 hover:text-indigo-800",
+                "Go to sign in",
+              )}
+              {modeLink(
+                "register",
+                "text-slate-600 hover:text-slate-800",
+                "Use a different email",
+              )}
             </div>
           </div>
         </div>
@@ -223,14 +263,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           role="alert"
         >
           <p>{state.error}</p>
-          {isRegister && (
-            <Link
-              href="/login"
-              className="mt-1 inline-flex font-medium underline underline-offset-2"
-            >
-              Go to sign in
-            </Link>
-          )}
+          {isRegister &&
+            modeLink(
+              "login",
+              "mt-1 inline-flex font-medium underline underline-offset-2",
+              "Go to sign in",
+            )}
         </div>
       )}
       {isRegister && pending && (
@@ -254,12 +292,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </button>
       <p className="text-center text-sm text-slate-500">
         {isRegister ? "Already have an account?" : "New to Flowboard?"}{" "}
-        <Link
-          href={isRegister ? "/login" : "/register"}
-          className="font-medium text-indigo-600 hover:text-indigo-700"
-        >
-          {isRegister ? "Sign in" : "Create an account"}
-        </Link>
+        {modeLink(
+          isRegister ? "login" : "register",
+          "font-medium text-indigo-600 hover:text-indigo-700",
+          isRegister ? "Sign in" : "Create an account",
+        )}
       </p>
     </form>
   );

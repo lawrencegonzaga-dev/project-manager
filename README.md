@@ -15,6 +15,28 @@ you reload the page.
 
 ![Flowboard demo Kanban board with sample tasks in To do, In progress, and Done](docs/screenshots/demo-board.png)
 
+## Feature walkthrough
+
+The workspace screenshots below use a sample Website launch project and a demo profile.
+
+| Feature                    | What to look for                                                              | Screenshot                                                                                                                 |
+| -------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Landing and account access | Public demo entry, sign-in, email recall, and registration                    | [Landing](docs/screenshots/home.png) ? [Sign in](docs/screenshots/sign-in.png) ? [Register](docs/screenshots/register.png) |
+| Password recovery          | Request a recovery link and see the missing-link state                        | [Forgot password](docs/screenshots/forgot-password.png) ? [Reset password](docs/screenshots/reset-password.png)            |
+| Dashboard                  | Project progress, task counts, priorities, and recent activity                | [Workspace dashboard](docs/screenshots/workspace-dashboard.png)                                                            |
+| Projects                   | Browse and filter projects, then create a project with a status and deadlines | [Project list](docs/screenshots/projects.png) ? [New project](docs/screenshots/project-form.png)                           |
+| Tasks                      | Review project tasks, edit status and priority, and create a task             | [Task list](docs/screenshots/project-tasks.png) ? [New task](docs/screenshots/task-form.png)                               |
+| Kanban                     | Move tasks between To do, In progress, and Done                               | [Workspace board](docs/screenshots/workspace-board.png)                                                                    |
+| Search                     | Find an item across projects and tasks                                        | [Search results](docs/screenshots/search.png)                                                                              |
+| Calendar                   | Review tasks due today, upcoming deadlines, and completed work                | [Calendar](docs/screenshots/calendar.png)                                                                                  |
+| Project Assistant          | Ask what needs attention and follow recommendations back to tasks             | [Assistant response](docs/screenshots/project-assistant.png)                                                               |
+| Settings and notifications | Review profile details, import a sample project, and see deadline alerts      | [Settings](docs/screenshots/settings.png) ? [Notifications](docs/screenshots/notifications.png)                            |
+| Mobile navigation          | Open the workspace drawer on a narrow screen                                  | [Mobile navigation](docs/screenshots/mobile-navigation.png)                                                                |
+| Workflow feedback          | See an empty search and a confirmation before deletion                        | [Empty results](docs/screenshots/empty-search.png) ? [Delete confirmation](docs/screenshots/delete-confirmation.png)       |
+
+The workspace gallery uses an isolated local data fixture. For database-level
+access controls and tenant isolation, see [the security notes](docs/security.md).
+
 ## Features
 
 - Email/password authentication with persistent or session-only sign-in.

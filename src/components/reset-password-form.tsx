@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { updatePassword, type UpdatePasswordFormState } from "@/app/actions/auth";
+import {
+  updatePassword,
+  type UpdatePasswordFormState,
+} from "@/app/actions/auth";
 
 const initialState: UpdatePasswordFormState = {};
 
@@ -13,10 +16,7 @@ export function ResetPasswordForm({
   oob: string;
   email: string;
 }) {
-  const [state, action, pending] = useActionState(
-    updatePassword,
-    initialState,
-  );
+  const [state, action, pending] = useActionState(updatePassword, initialState);
 
   const missingToken = !oob || !email;
 
@@ -30,7 +30,10 @@ export function ResetPasswordForm({
             Invalid or missing reset link. Please request a new one.
           </p>
           <p className="mt-5 text-center text-sm text-slate-500">
-            <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-700">
+            <Link
+              href="/login"
+              className="font-medium text-indigo-600 hover:text-indigo-700"
+            >
               Go to sign in
             </Link>
           </p>
@@ -55,7 +58,10 @@ export function ResetPasswordForm({
           </p>
         )}
         {state.error && (
-          <p className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
+          <p
+            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+            role="alert"
+          >
             {state.error}
           </p>
         )}
@@ -86,7 +92,11 @@ export function ResetPasswordForm({
             className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 aria-[invalid=true]:border-rose-300"
           />
           {state.fieldErrors?.password && (
-            <p id="password-error" className="mt-1.5 text-xs text-rose-600" role="alert">
+            <p
+              id="password-error"
+              className="mt-1.5 text-xs text-rose-600"
+              role="alert"
+            >
               {state.fieldErrors.password[0]}
             </p>
           )}
@@ -109,7 +119,11 @@ export function ResetPasswordForm({
             className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 aria-[invalid=true]:border-rose-300"
           />
           {state.fieldErrors?.confirmPassword && (
-            <p id="confirm-password-error" className="mt-1.5 text-xs text-rose-600" role="alert">
+            <p
+              id="confirm-password-error"
+              className="mt-1.5 text-xs text-rose-600"
+              role="alert"
+            >
               {state.fieldErrors.confirmPassword[0]}
             </p>
           )}
@@ -124,7 +138,10 @@ export function ResetPasswordForm({
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Already have a password?{" "}
-          <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-700">
+          <Link
+            href="/login"
+            className="font-medium text-indigo-600 hover:text-indigo-700"
+          >
             Sign in
           </Link>
         </p>

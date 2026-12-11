@@ -16,10 +16,13 @@ const fetchWithTimeout: typeof fetch = (input, init) => {
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const pathname = request.nextUrl.pathname;
+  const isAuthEntry = ["/", "/login", "/register"].includes(pathname);
 
-  // The public landing and auth pages do not need a proxy-side token refresh.
-  // Skipping it avoids an auth-network request for public visitors.
-  if (["/", "/demo", "/login", "/register"].includes(pathname)) {
+  // Auth forms submit server actions to these routes. Only redirect navigation.
+  if (
+    pathname === "/demo" ||
+    (isAuthEntry && !["GET", "HEAD"].includes(request.method))
+  ) {
     return response;
   }
 
@@ -48,7 +51,11 @@ export async function updateSession(request: NextRequest) {
           const sessionOnly =
             request.cookies.get(rememberSessionCookie)?.value === "false";
           cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, sessionCookieOptions(options, sessionOnly));
+            response.cookies.set(
+              name,
+              value,
+              sessionCookieOptions(options, sessionOnly),
+            );
           });
           Object.entries(headers).forEach(([name, value]) =>
             response.headers.set(name, value),
@@ -60,17 +67,14 @@ export async function updateSession(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  const isAuthPage =
-    request.nextUrl.pathname === "/login" ||
-    request.nextUrl.pathname === "/register";
-
-  if (claims && isAuthPage) {
+  if (claims && isAuthEntry) {
     const redirectResponse = NextResponse.redirect(
       new URL("/dashboard", request.url),
     );
     response.cookies
       .getAll()
       .forEach((cookie) => redirectResponse.cookies.set(cookie));
+    redirectResponse.headers.set("Cache-Control", "private, no-store");
     return redirectResponse;
   }
 

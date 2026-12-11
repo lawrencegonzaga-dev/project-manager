@@ -1,5 +1,7 @@
 "use client";
 
+import { FlowboardMark } from "@/components/flowboard-mark";
+import { demoProject } from "@/lib/demo-data";
 import Link from "next/link";
 import { useState } from "react";
 import { DashboardCharts } from "@/components/dashboard-charts";
@@ -9,61 +11,16 @@ import {
   type KanbanTask,
 } from "@/components/kanban-board";
 
-const sampleTasks: KanbanTask[] = [
-  {
-    id: "copy",
-    title: "Write launch announcement",
-    description: "Draft the email and social copy for launch day.",
-    priority: "medium",
-    status: "todo",
-    due_date: null,
-  },
-  {
-    id: "checklist",
-    title: "Prepare launch checklist",
-    description: "Confirm the final approvals and release steps.",
-    priority: "high",
-    status: "todo",
-    due_date: null,
-  },
-  {
-    id: "mobile",
-    title: "Review mobile layouts",
-    description: "Check navigation and signup on narrow screens.",
-    priority: "high",
-    status: "in_progress",
-    due_date: null,
-  },
-  {
-    id: "content",
-    title: "Proofread product pages",
-    description: "Review the headings, links, and CTA labels.",
-    priority: "low",
-    status: "in_progress",
-    due_date: null,
-  },
-  {
-    id: "brief",
-    title: "Confirm project scope",
-    description: "Agree on launch goals and what goes into the first release.",
-    priority: "medium",
-    status: "done",
-    due_date: null,
-  },
-  {
-    id: "wireframes",
-    title: "Approve homepage wireframes",
-    description: "Review the page hierarchy and sign off on the layout.",
-    priority: "high",
-    status: "done",
-    due_date: null,
-  },
-];
-
 const views = ["Dashboard", "Board"] as const;
 type View = (typeof views)[number];
 
-export function DemoWorkspace({ initialView }: { initialView: View }) {
+export function DemoWorkspace({
+  initialView,
+  sampleTasks,
+}: {
+  initialView: View;
+  sampleTasks: KanbanTask[];
+}) {
   const [view, setView] = useState(initialView);
   const [tasks, setTasks] = useState(sampleTasks);
   const counts = { todo: 0, in_progress: 0, done: 0 };
@@ -82,10 +39,14 @@ export function DemoWorkspace({ initialView }: { initialView: View }) {
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-[#f8f9ff]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
-          <Link href="/" className="text-lg font-semibold text-indigo-700">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-slate-950"
+          >
+            <FlowboardMark />
             Flowboard
           </Link>
           <Link
@@ -97,15 +58,20 @@ export function DemoWorkspace({ initialView }: { initialView: View }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
-        <p className="text-sm font-semibold text-indigo-700">
-          Interactive demo
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Website launch
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Explore a sample project. Changes last until you reload the page.
-        </p>
+        <div className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-white to-indigo-100/80 p-6 shadow-sm shadow-indigo-100 sm:p-8">
+          <p className="text-sm font-semibold text-indigo-700">
+            Interactive demo
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {demoProject.name}
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            {demoProject.description}
+          </p>
+          <p className="mt-2 text-sm text-slate-600">
+            Demo changes last until you reload the page.
+          </p>
+        </div>
         <nav
           aria-label="Demo views"
           className="mt-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
@@ -171,6 +137,6 @@ export function DemoWorkspace({ initialView }: { initialView: View }) {
           </section>
         )}
       </main>
-    </>
+    </div>
   );
 }

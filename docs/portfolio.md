@@ -1,4 +1,3 @@
-
 # Portfolio walkthrough
 
 ## Project description
