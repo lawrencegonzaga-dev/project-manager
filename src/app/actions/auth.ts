@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { rememberedEmailCookie, rememberMaxAge, rememberSessionCookie } from "@/lib/supabase/session-cookies";
 
 export type AuthFormState = {
   error?: string;
@@ -71,13 +72,30 @@ export async function signIn(
   const supabase = await createClient({ sessionOnly: !rememberMe });
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "Invalid email or password." };
-  (await cookies()).set("flowboard-remember", rememberMe ? "true" : "false", {
+  const cookieStore = await cookies();
+  const cookieOptions = {
     path: "/",
-    sameSite: "lax",
+    sameSite: "lax" as const,
     httpOnly: true,
-    ...(rememberMe ? { maxAge: 400 * 24 * 60 * 60 } : {}),
+    secure: process.env.NODE_ENV === "production",
+  };
+  cookieStore.set(rememberSessionCookie, rememberMe ? "true" : "false", {
+    ...cookieOptions,
+    ...(rememberMe ? { maxAge: rememberMaxAge } : {}),
   });
+  if (rememberMe) {
+    cookieStore.set(rememberedEmailCookie, parsed.data.email, {
+      ...cookieOptions,
+      maxAge: rememberMaxAge,
+    });
+  } else {
+    cookieStore.delete(rememberedEmailCookie);
+  }
   redirect("/dashboard");
+}
+
+export async function getRememberedEmail(): Promise<string> {
+  return (await cookies()).get(rememberedEmailCookie)?.value ?? "";
 }
 
 const resetPasswordSchema = z.object({
@@ -186,6 +204,6 @@ export async function updatePassword(
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  (await cookies()).delete("flowboard-remember");
+  (await cookies()).delete(rememberSessionCookie);
   redirect("/login");
 }

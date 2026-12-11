@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { formatDateOnly, workspaceDateString } from "@/lib/date-only";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 
 type Project = {
   id: string;
@@ -54,14 +54,8 @@ function relativeTime(timestamp: string) {
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const [
-    {
-      data: { user },
-    },
-    projectsResult,
-    tasksResult,
-  ] = await Promise.all([
-    supabase.auth.getUser(),
+  const [user, projectsResult, tasksResult] = await Promise.all([
+    getVerifiedUser(),
     supabase
       .from("projects")
       .select("id, name, status, due_date")

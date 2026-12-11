@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { rememberSessionCookie, sessionCookieOptions } from "./session-cookies";
 
 const SUPABASE_FETCH_TIMEOUT_MS = 2_000;
 
@@ -9,7 +10,7 @@ const fetchWithTimeout: typeof fetch = (input, init) => {
     ? AbortSignal.any([init.signal, timeoutSignal])
     : timeoutSignal;
 
-  return fetch(input, { ...init, signal });
+  return fetch(input, { ...init, signal, cache: "no-store" });
 };
 
 export async function updateSession(request: NextRequest) {
@@ -45,14 +46,9 @@ export async function updateSession(request: NextRequest) {
           );
           response = NextResponse.next({ request });
           const sessionOnly =
-            request.cookies.get("flowboard-remember")?.value === "false";
+            request.cookies.get(rememberSessionCookie)?.value === "false";
           cookiesToSet.forEach(({ name, value, options }) => {
-            const cookieOptions = { ...options };
-            if (sessionOnly) {
-              delete cookieOptions.maxAge;
-              delete cookieOptions.expires;
-            }
-            response.cookies.set(name, value, cookieOptions);
+            response.cookies.set(name, value, sessionCookieOptions(options, sessionOnly));
           });
           Object.entries(headers).forEach(([name, value]) =>
             response.headers.set(name, value),

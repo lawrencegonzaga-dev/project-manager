@@ -3,15 +3,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/profile-form";
 import { getAiProviderInfo } from "@/lib/ai";
-import { createClient } from "@/lib/supabase/server";
+import { getVerifiedUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Settings | Flowboard" };
 
 export default async function SettingsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getVerifiedUser();
   if (!user) redirect("/login");
   const name =
     user.user_metadata.full_name ?? user.email?.split("@")[0] ?? "User";

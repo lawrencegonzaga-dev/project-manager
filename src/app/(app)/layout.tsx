@@ -1,18 +1,16 @@
 import { AppShell, type WorkspaceNotification } from "@/components/app-shell";
 import { addDaysToDateString, workspaceDateString } from "@/lib/date-only";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getVerifiedUser } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getVerifiedUser();
   if (!user) redirect("/login");
+  const supabase = await createClient();
 
   // Flowboard date-only rule: the 7-day notification horizon and "today"
   // comparisons use ONE configured workspace time zone on both server and

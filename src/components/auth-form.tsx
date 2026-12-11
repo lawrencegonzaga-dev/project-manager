@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Eye, EyeOff } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
-import { signIn, signUp, type AuthFormState } from "@/app/actions/auth";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { getRememberedEmail, signIn, signUp, type AuthFormState } from "@/app/actions/auth";
 
 const initialState: AuthFormState = {};
 
@@ -81,7 +81,36 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     isRegister ? signUp : signIn,
     initialState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const [slowAction, setSlowAction] = useState<unknown>(null);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (isRegister || !form) return;
+    let active = true;
+    let interacted = false;
+    const markInteracted = () => { interacted = true; };
+    form.addEventListener("input", markInteracted);
+    void getRememberedEmail().then((email) => {
+      if (!active || interacted || !email) return;
+      const emailField = form.elements.namedItem("email");
+      const rememberField = form.elements.namedItem("remember");
+      if (emailField instanceof HTMLInputElement && !emailField.value) {
+        emailField.defaultValue = email;
+        emailField.value = email;
+      }
+      if (rememberField instanceof HTMLInputElement) {
+        rememberField.defaultChecked = true;
+        rememberField.checked = true;
+      }
+    }).catch(() => {
+      // Sign-in remains available if the preference cannot be loaded.
+    });
+    return () => {
+      active = false;
+      form.removeEventListener("input", markInteracted);
+    };
+  }, [isRegister]);
 
   useEffect(() => {
     if (!pending) return;
@@ -153,7 +182,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <form action={action} className="mt-7 space-y-4" noValidate>
+    <form ref={formRef} action={action} className="mt-7 space-y-4" noValidate>
       {isRegister && (
         <Field
           label="Full name"
@@ -184,9 +213,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             className="size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
             name="remember"
             type="checkbox"
-            defaultChecked
           />
-          Remember me on this device
+          Keep me signed in and remember my email on this device
         </label>
       )}
       {state.error && (
